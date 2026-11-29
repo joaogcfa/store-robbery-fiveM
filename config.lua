@@ -7,7 +7,13 @@ Config = {
             x = -705.7612,
             y = -913.1068,
             z = 19.2156,
-            r = 87.7578
+            r = 87.7578,
+            respawn = {
+                x = -767.5980,
+                y = -944.9216,
+                z = 17.1660,
+                r = 256.0790
+            }
         },
         {
             id = 2,
@@ -17,6 +23,12 @@ Config = {
             y = -983.1397,
             z = 46.4159,
             r = 283.2967,
+            respawn = {
+                x = 1093.0906,
+                y = -950.8244,
+                z = 46.6770,
+                r = 240.8701
+            },
             safe = {
                 x = 1126.85,
                 y = -980.19,
@@ -36,6 +48,12 @@ Config = {
             y = 328.1206,
             z = 103.5664,
             r = 256.3492,
+            respawn = {
+                x = 388.3150,
+                y = 286.7844,
+                z = 103.0098,
+                r = 256.0790
+            },
             safe = {
                 x = 378.07,
                 y = 333.31,
@@ -93,7 +111,7 @@ Config.breakdown = {
     skillSpeedUp = 0.25,                    
     failCooldown = 3.0,                      
    
-    wantedLevel = 5,                        
+    wantedLevel = 4,                        
 
     
     ditchDistance = 50.0,                  
@@ -125,11 +143,12 @@ Config.weaponShop = {
 Config.mission = {
     startMoney = 500,
     senderName = "Ghayoor Habibi",
-    subject = "24/7 Rival",
+    subject = "Rival stores",
     picture = "CHAR_BLOCKED",
     messages = {
-        "My shop is empty and that 24/7 keeps growing. ENOUGH! I have a job for you: rob them.",
+        "My shop is empty and that rival of mine keeps growing. ENOUGH! I have a job for you: rob them.",
         "Here's cash for a gun. Buy it at the gun van, it's on your map. Then go steal your first store.",
+        "I also saved the getaway car for you. It's parked close to the gun shop. Don't get caught.",
         "3 stores in total. The last 2 have safes, so extra cash for you. Don't embarrass me!"
     },
     firstStoreId = 1,
