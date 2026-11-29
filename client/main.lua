@@ -3,6 +3,7 @@ cashMachineRobbed = {}
 local casheer = {}
 local isRobberyStarted = {}
 local watchStarted = false
+local PlayClerkRobbery
 local currentBalance = 0
 local balanceLoaded = false
 local moneyChange = 0
@@ -25,25 +26,9 @@ local function UpdateBalance(balance)
 end
 
 local function DoRobbery(storeId)
-    isRobberyStarted[storeId] = true
-    print("player is aiming at casheer, robbery started", storeId)
+    if isRobberyStarted[storeId] then return end
 
-    TaskHandsUp(casheer[storeId] --[[ Ped ]] , Config.handsUpDuration --[[ duration ]] , -1 --[[ Ped ]] , -1,
-        false)
-    SetPlayerWantedLevel(PlayerId(), Config.mission.wantedLevel, false)
-    SetPlayerWantedLevelNow(PlayerId(), false)
-    print("wanted level set", Config.mission.wantedLevel)
-    TriggerServerEvent("store-robbery:server:robberyStarted", storeId)
-    cashMachineRobbed[storeId] = true
-    print("cash machine robbed, safe can be cracked for store", storeId)
-
-    Wait(Config.handsUpDuration)
-    ClearPedTasks(casheer[storeId])
-    TriggerEvent("store-robbery:client:robberyFinished")
-
-    Wait(Config.robberyCooldown)
-    isRobberyStarted[storeId] = false
-    print("cooldown over", storeId)
+    PlayClerkRobbery(storeId)
 end
 
 local function StartRobberyWatch()
@@ -59,7 +44,6 @@ local function StartRobberyWatch()
                     if IsPedArmed(PlayerPedId() --[[ Ped ]] , 4 --[[ integer ]] ) and
                         IsPlayerFreeAimingAtEntity(PlayerId() --[[ Player ]] , casheer[id] --[[ Entity ]] ) then
                         print("aiming at casheer", id)
-                        isRobberyStarted[id] = true
                         CreateThread(function()
                             DoRobbery(id)
                         end)
@@ -85,7 +69,17 @@ local function spawnCasheer(store)
 
     local ped = CreatePed(1, modelHash --[[ Hash ]] , store.x --[[ number ]] , store.y --[[ number ]] ,
         store.z --[[ number ]] , store.r --[[ number ]] , false --[[ boolean ]] , false --[[ boolean ]] )
-
+    FreezeEntityPosition(ped, true)    
+    SetEntityCoordsNoOffset(
+        ped,
+        store.x,
+        store.y,
+        store.z,
+        false,
+        false,
+        false
+    )
+    SetEntityHeading(ped, store.r)
     SetModelAsNoLongerNeeded(modelHash)
     SetEntityInvincible(ped --[[ Entity ]] , true --[[ boolean ]] )
     SetBlockingOfNonTemporaryEvents(ped --[[ Ped ]] , true --[[ boolean ]] )
@@ -124,10 +118,15 @@ RegisterCommand('buy', function(source, args)
     TriggerServerEvent("store-robbery:server:buyItem", item)
 end, false)
 
-RegisterCommand('startRobbery', function(source, args)
+RegisterCommand("startRobbery", function(_, args)
     local storeId = tonumber(args[1])
-    print("test robbery for store", storeId)
-    TriggerServerEvent("store-robbery:server:robberyStarted", storeId)
+
+    if not storeId or not casheer[storeId] then
+        print("[Robbery] Usage: startRobbery <store ID>")
+        return
+    end
+
+    DoRobbery(storeId)
 end, false)
 
 RegisterNetEvent("store-robbery:client:balance")
@@ -234,3 +233,276 @@ RegisterCommand('coords', function()
     print(("x = %.4f, y = %.4f, z = %.4f, r = %.4f")
         :format(coords.x, coords.y, coords.z, heading))
 end, false)
+
+PlayClerkRobbery = function(storeId)
+    local clerk = storeId and casheer[storeId]
+
+    if not clerk or not DoesEntityExist(clerk) then
+        print("[Robbery] Usage: testclerk <store ID>")
+        return
+    end
+
+    local distance = #(
+        GetEntityCoords(PlayerPedId()) - GetEntityCoords(clerk)
+    )
+
+    if distance > 5.0 then
+        print("[Robbery] Move closer to the clerk.")
+        return
+    end
+
+    if isRobberyStarted[storeId] then
+        print("[Robbery] This clerk is already busy.")
+        return
+    end
+
+    isRobberyStarted[storeId] = true
+
+    local dictionary = "mp_am_hold_up"
+    local animation = "holdup_victim_20s"
+
+    RequestAnimDict(dictionary)
+
+    local deadline = GetGameTimer() + 10000
+
+    while not HasAnimDictLoaded(dictionary) do
+        Wait(50)
+
+        if GetGameTimer() > deadline then
+            print("[Robbery] Failed to load clerk animation.")
+            isRobberyStarted[storeId] = false
+            return
+        end
+    end
+
+    local originalPosition = GetEntityCoords(clerk)
+    local originalHeading = GetEntityHeading(clerk)
+
+    ClearPedTasksImmediately(clerk)
+
+    local bagModel = GetHashKey("prop_poly_bag_01")
+    RequestModel(bagModel)
+
+    local bagDeadline = GetGameTimer() + 10000
+
+    while not HasModelLoaded(bagModel) do
+        Wait(50)
+
+        if GetGameTimer() > bagDeadline then
+            print("[Robbery] Failed to load money bag.")
+            isRobberyStarted[storeId] = false
+
+            SetEntityCoordsNoOffset(
+                clerk,
+                originalPosition.x,
+                originalPosition.y,
+                originalPosition.z,
+                false, false, false
+            )
+            SetEntityHeading(clerk, originalHeading)
+            return
+        end
+    end
+
+    FreezeEntityPosition(clerk, false)
+
+    -- Preview the clerk animation without paying a reward.
+    TaskPlayAnim(
+        clerk,
+        dictionary,
+        animation,
+        4.0,
+        -4.0,
+        20000,
+        0,
+        0.0,
+        false,
+        false,
+        false
+    )
+
+    print("[Robbery] Clerk animation preview started.")
+
+    -- Wait for the clerk to reach the bagging part of the animation.
+    Wait(10800)
+
+    local position = GetEntityCoords(clerk)
+
+    local previewBag = CreateObjectNoOffset(
+        bagModel,
+        position.x,
+        position.y,
+        position.z,
+        false,
+        false,
+        false
+    )
+
+    SetModelAsNoLongerNeeded(bagModel)
+
+    if DoesEntityExist(previewBag) then
+        SetEntityAsMissionEntity(previewBag, true, true)
+
+        -- Attach the bag to the clerk's left hand.
+        AttachEntityToEntity(
+            previewBag,
+            clerk,
+            GetPedBoneIndex(clerk, 60309),
+            0.10, -0.11, 0.08,
+            0.0, -75.0, -75.0,
+            false, false, false, true, 2, true
+        )
+
+        print("[Robbery] Money bag attached.")
+
+        -- Release near the end of the clerk animation.
+        Wait(9000)
+
+        local startPosition = GetEntityCoords(previewBag)
+        local targetPosition = GetEntityCoords(PlayerPedId())
+
+        DetachEntity(previewBag, true, false)
+
+        -- Move the bag along a controlled arc without hitting the counter.
+        SetEntityCollision(previewBag, false, false)
+        FreezeEntityPosition(previewBag, true)
+
+        local flightStart = GetGameTimer()
+        local flightDuration = 850
+        local collected = false
+
+        while DoesEntityExist(previewBag) do
+            local progress = math.min(
+                (GetGameTimer() - flightStart) / flightDuration,
+                1.0
+            )
+        
+            local arcHeight = math.sin(progress * math.pi) * 0.55
+        
+            local position = vector3(
+                startPosition.x
+                    + (targetPosition.x - startPosition.x) * progress,
+                startPosition.y
+                    + (targetPosition.y - startPosition.y) * progress,
+                startPosition.z
+                    + (targetPosition.z - startPosition.z) * progress
+                    + arcHeight
+            )
+        
+            SetEntityCoordsNoOffset(
+                previewBag,
+                position.x,
+                position.y,
+                position.z,
+                false, false, false
+            )
+        
+            -- Only collect near the end of the throw.
+            if progress >= 0.75
+                and not IsEntityDead(PlayerPedId())
+                and #(GetEntityCoords(PlayerPedId()) - position) < 0.9 then
+                collected = true
+                break
+            end
+        
+            if progress >= 1.0 then
+                break
+            end
+        
+            Wait(0)
+        end
+
+        if DoesEntityExist(previewBag) and not collected then
+            -- If the player moved away, let the bag fall to the ground.
+            FreezeEntityPosition(previewBag, false)
+            SetEntityCollision(previewBag, true, true)
+            SetEntityDynamic(previewBag, true)
+            ActivatePhysics(previewBag)
+        
+            local pickupDeadline = GetGameTimer() + 30000
+        
+            while DoesEntityExist(previewBag)
+                and GetGameTimer() < pickupDeadline do
+                
+                local distance = #(
+                    GetEntityCoords(PlayerPedId())
+                    - GetEntityCoords(previewBag)
+                )
+            
+                if not IsEntityDead(PlayerPedId()) and distance < 1.2 then
+                    collected = true
+                    break
+                end
+            
+                Wait(50)
+            end
+        end
+
+        if collected then
+            -- The server validates distance and cooldown before paying.
+            TriggerServerEvent(
+                "store-robbery:server:robberyStarted",
+                storeId
+            )
+        
+            print("[Robbery] Bag collected; reward requested.")
+        else
+            print("[Robbery] Bag pickup expired.")
+        end
+
+        if DoesEntityExist(previewBag) then
+            DeleteEntity(previewBag)
+        end
+    else
+        print("[Robbery] Failed to create money bag.")
+    end
+
+    -- Restore the clerk after the preview.
+    if DoesEntityExist(clerk) then
+    ClearPedTasksImmediately(clerk)
+
+    FreezeEntityPosition(clerk, true)
+
+    SetEntityCoordsNoOffset(
+        clerk,
+        originalPosition.x,
+        originalPosition.y,
+        originalPosition.z,
+        false,
+        false,
+        false
+    )
+
+    SetEntityHeading(clerk, originalHeading)
+    end
+
+    RemoveAnimDict(dictionary)
+
+    print("[Robbery] Clerk sequence finished.")
+
+    -- Keep the clerk unavailable during the robbery cooldown.
+    Wait(Config.robberyCooldown)
+
+    isRobberyStarted[storeId] = false
+    print("[Robbery] Clerk is available again.")
+    end
+
+    RegisterNetEvent("store-robbery:client:storeRobbed", function(storeId)
+    if source ~= 65535 then return end
+
+    cashMachineRobbed[storeId] = true
+
+    -- Start the police response after the reward is confirmed.
+    local player = PlayerId()
+    local wantedLevel = math.max(
+        GetPlayerWantedLevel(player),
+        Config.mission.wantedLevel
+    )
+
+    SetPlayerWantedLevel(player, wantedLevel, false)
+    SetPlayerWantedLevelNow(player, false)
+
+    TriggerEvent("store-robbery:client:robberyFinished")
+
+    print("[Robbery] Reward confirmed for store " .. tostring(storeId))
+end)
