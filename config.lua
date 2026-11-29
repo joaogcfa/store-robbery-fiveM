@@ -82,8 +82,8 @@ Config.breakdown = {
 
     -- Trigger
     chance = 65,                
-    breakDistanceMin = 350.0,    
-    breakDistanceMax = 600.0,
+    breakDistanceMin = 150.0,    
+    breakDistanceMax = 400.0,
 
     -- Breakdown
     sputterCount = 4,            
@@ -108,7 +108,7 @@ Config.breakdown = {
     skillHits = 3,                          
     skillZoneSizes = { 0.22, 0.15, 0.09 },   
     skillSpeed = 1.1,                        
-    skillSpeedUp = 0.05,                    
+    skillSpeedUp = 0.25,                    
     failCooldown = 3.0,                      
    
     wantedLevel = 4,                        
