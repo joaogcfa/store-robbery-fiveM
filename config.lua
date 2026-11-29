@@ -78,44 +78,38 @@ Config = {
 
 --Car Breakdown (Veer)
 Config.breakdown = {
-    debug = false,              
+    debug = false,
 
-    -- Trigger
-    chance = 65,                
-    breakDistanceMin = 150.0,    
+    chance = 65,                             -- % chance per robbery
+    breakDistanceMin = 150.0,                -- metres driven before it breaks
     breakDistanceMax = 400.0,
+    sputterCount = 4,
 
-    -- Breakdown
-    sputterCount = 4,            
-
-    -- Limp mode
-    limpSpeedMph = 25.0,         
-    limpPowerMultiplier = 0.5,   
-    limpEngineHealth = 120.0,    
-    stallIntervalMin = 20,       
+    limpSpeedMph = 25.0,
+    limpPowerMultiplier = 0.5,
+    limpEngineHealth = 120.0,                -- lower = thicker smoke
+    stallIntervalMin = 20,                   -- seconds
     stallIntervalMax = 30,
-    restartHoldTime = 2.0,       
-    restartControl = 73,        
-    restartControlName = 'INPUT_VEH_DUCK',   
+    restartHoldTime = 2.0,                   -- seconds
+    restartControl = 73,                     -- X
+    restartControlName = 'INPUT_VEH_DUCK',
 
-    -- Extra engine smoke
     smokeAsset = 'core',
     smokeEffect = 'ent_amb_smoke_general',
-    smokeScale = 1.5,            
+    smokeScale = 1.5,
 
-    
-    repairDistance = 1.8,                   
-    skillHits = 3,                          
-    skillZoneSizes = { 0.22, 0.15, 0.09 },   
-    skillSpeed = 1.1,                        
-    skillSpeedUp = 0.25,                    
-    failCooldown = 3.0,                      
-   
-    wantedLevel = 4,                        
+    repairDistance = 1.8,                    -- metres from the bonnet
+    skillHits = 3,
+    skillZoneSizes = { 0.22, 0.15, 0.09 },   -- green zone width per hit (0-1)
+    skillSpeed = 1.1,
+    skillSpeedUp = 0.25,
+    failCooldown = 3.0,                      -- seconds
 
-    
-    ditchDistance = 50.0,                  
-    ditchWarnDistance = 30.0,              
+    wantedLevel = 5,
+
+    ditchDistance = 50.0,                    -- metres
+    ditchWarnDistance = 30.0,
+    storeZoneRadius = 75.0,
 }
 
 -- Weapon shop (Joao)
@@ -153,4 +147,20 @@ Config.mission = {
     },
     firstStoreId = 1,
     wantedLevel = 2
+}
+
+Config.getaway = {
+    model = 'baller8',                       -- Baller ST-D
+    x = -62.8732, y = -1841.1211, z = 26.6753,
+    heading = 317.2530,
+    plate = 'GHAYOOR',
+    primaryColour = 12,                      -- matte black
+    secondaryColour = 12,
+    windowTint = 1,                          -- pure black
+    bulletproof = true,
+    bulletproofTyres = true,
+    blipSprite = 225,
+    blipColour = 3,
+    sinkLevel = 0.7,                         -- how far under water (0-1) before the car is lost
+    failDelay = 3000,
 }

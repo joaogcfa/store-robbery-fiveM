@@ -337,3 +337,8 @@ CreateThread(function()
         Wait(sleep)
     end
 end)
+AddEventHandler("store-robbery:client:missionReset", function()
+    for i = 1, #Config.stores do
+        safeOpened[Config.stores[i].id] = nil
+    end
+end)

@@ -506,3 +506,11 @@ PlayClerkRobbery = function(storeId)
 
     print("[Robbery] Reward confirmed for store " .. tostring(storeId))
 end)
+
+AddEventHandler("store-robbery:client:missionReset", function()
+    for i = 1, #Config.stores do
+        local id = Config.stores[i].id
+        cashMachineRobbed[id] = nil
+        isRobberyStarted[id] = false
+    end
+end)

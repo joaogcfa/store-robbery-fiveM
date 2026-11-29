@@ -230,3 +230,10 @@ AddEventHandler("onResourceStop", function(resourceName)
     end
     print("mission blips removed")
 end)
+
+AddEventHandler("store-robbery:client:missionReset", function()
+    waitingEscape = false
+    robbedStoreId = nil
+    respawnStoreId = nil
+    gunBought = false
+end)

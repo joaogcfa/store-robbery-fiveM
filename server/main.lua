@@ -157,14 +157,20 @@ end)
 RegisterNetEvent("store-robbery:server:loseRobberyCash")
 AddEventHandler("store-robbery:server:loseRobberyCash", function()
     local src = source
-    -- Take back up to one robbery's payout (less if they've already spent some)
-    local amount = math.min(Config.robberyPayout, getBalance(src))
-    if amount > 0 then
-        takeMoney(src, amount)
+    local lost = getBalance(src)
+    if lost > 0 then
+        takeMoney(src, lost)
     end
+
+    -- Nothing is "at risk" any more, so escaping later doesn't claim the money is safe
+    if riskMoney[src] then
+        riskMoney[src] = 0
+    end
+
     TriggerClientEvent("store-robbery:client:balance", src, getBalance(src))
-    print("ditched getaway car, lost cash", src, amount, getBalance(src))
+    print("ditched getaway car, lost everything", src, lost)
 end)
+    
 
 local lastWeaponPurchase = {}
 
@@ -304,4 +310,32 @@ CreateThread(function()
             end
         end
     end
+end)
+
+RegisterNetEvent("store-robbery:server:restartMission")
+AddEventHandler("store-robbery:server:restartMission", function()
+    local src = source
+    if not missionStarted[src] then
+        return
+    end
+
+    -- Every store can be robbed again
+    for i = 1, #Config.stores do
+        local key = src .. "_" .. Config.stores[i].id
+        lastRobbery[key] = nil
+        cashMachineRobbed[key] = nil
+        safeOpened[key] = nil
+    end
+
+    -- Nothing at risk any more
+    riskMoney[src] = nil
+    riskStores[src] = nil
+    riskSince[src] = nil
+
+    -- Back to the starting money, then start the mission exactly like the first time
+    playerMoney[src] = 0
+    addMoney(src, Config.mission.startMoney)
+    TriggerClientEvent("store-robbery:client:balance", src, getBalance(src))
+    TriggerClientEvent("store-robbery:client:missionResult", src, "started")
+    print("mission restarted (getaway car destroyed)", src)
 end)
