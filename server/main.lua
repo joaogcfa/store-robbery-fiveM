@@ -311,3 +311,31 @@ CreateThread(function()
         end
     end
 end)
+
+RegisterNetEvent("store-robbery:server:restartMission")
+AddEventHandler("store-robbery:server:restartMission", function()
+    local src = source
+    if not missionStarted[src] then
+        return
+    end
+
+    -- Every store can be robbed again
+    for i = 1, #Config.stores do
+        local key = src .. "_" .. Config.stores[i].id
+        lastRobbery[key] = nil
+        cashMachineRobbed[key] = nil
+        safeOpened[key] = nil
+    end
+
+    -- Nothing at risk any more
+    riskMoney[src] = nil
+    riskStores[src] = nil
+    riskSince[src] = nil
+
+    -- Back to the starting money, then start the mission exactly like the first time
+    playerMoney[src] = 0
+    addMoney(src, Config.mission.startMoney)
+    TriggerClientEvent("store-robbery:client:balance", src, getBalance(src))
+    TriggerClientEvent("store-robbery:client:missionResult", src, "started")
+    print("mission restarted (getaway car destroyed)", src)
+end)
