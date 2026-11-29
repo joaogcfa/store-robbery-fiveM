@@ -56,6 +56,7 @@ You can only start it once per session. Typing it again tells you that you alrea
 | Repair | Space | Press when the marker is in the green zone (3 times) |
 | Repair | Backspace | Stop repairing |
 | Anywhere | K | Put the ski mask on or off |
+| Anywhere | Up arrow | Open or close the phone to read the messages again |
 
 **Safe cracking tip:** each safe has 3 random numbers. Turn the dial until you hear a different click, then press H. A wrong number resets all 3 locks. The lock icons next to the dial show how many you've opened.
 

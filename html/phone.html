@@ -1,0 +1,92 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: transparent; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; }
+
+    #phone {
+        position: absolute;
+        right: 3vh;
+        bottom: 3vh;
+        width: 32vh;
+        height: 62vh;
+        padding: 1.2vh 1.5vh;
+        background: #111114;
+        border: 0.8vh solid #2b2b31;
+        border-radius: 4vh;
+        color: #f2f2f4;
+        display: flex;
+        flex-direction: column;
+        transform: translateY(75vh);
+        transition: transform 0.35s ease-out;
+    }
+    #phone.open { transform: translateY(0); }
+
+    #top { display: flex; justify-content: space-between; align-items: center; font-size: 1.3vh; color: #c9c9d1; padding: 0 1vh 1vh; }
+    #notch { width: 8vh; height: 1.8vh; background: #000; border-radius: 1vh; }
+    #battery { width: 2.6vh; height: 1.2vh; border: 0.15vh solid #c9c9d1; border-radius: 0.3vh; padding: 0.15vh; }
+    #battery div { width: 75%; height: 100%; background: #c9c9d1; }
+
+    #contact { text-align: center; padding: 0.6vh 0 1.3vh; border-bottom: 0.1vh solid #2b2b31; }
+    #avatar { width: 5vh; height: 5vh; line-height: 5vh; margin: 0 auto 0.7vh; border-radius: 50%; background: #8a2f2f; color: #ffe3e3; font-size: 1.8vh; font-weight: 600; }
+    #sender { font-size: 1.7vh; font-weight: 600; }
+    #subject { font-size: 1.3vh; color: #9a9aa5; }
+
+    #messages { flex: 1; padding: 1.3vh 0.2vh; overflow: hidden; display: flex; flex-direction: column; gap: 0.9vh; }
+    .bubble { max-width: 90%; align-self: flex-start; padding: 1vh 1.3vh; background: #2a2a31; border-radius: 1.8vh 1.8vh 1.8vh 0.4vh; font-size: 1.5vh; line-height: 1.4; }
+    .empty { color: #9a9aa5; font-size: 1.5vh; text-align: center; }
+
+    #bar { width: 11vh; height: 0.4vh; margin: 0 auto; background: #5a5a63; border-radius: 0.3vh; }
+</style>
+</head>
+<body>
+    <div id="phone">
+        <div id="top"><span id="time">00:00</span><div id="notch"></div><div id="battery"><div></div></div></div>
+        <div id="contact">
+            <div id="avatar">GH</div>
+            <div id="sender"></div>
+            <div id="subject"></div>
+        </div>
+        <div id="messages"></div>
+        <div id="bar"></div>
+    </div>
+
+    <script>
+        window.addEventListener("message", function (event) {
+            var data = event.data;
+            var phone = document.getElementById("phone");
+
+            if (data.action == "close") {
+                phone.className = "";
+                return;
+            }
+            if (data.action != "open") {
+                return;
+            }
+
+            document.getElementById("time").textContent = data.time;
+            document.getElementById("sender").textContent = data.sender;
+            document.getElementById("subject").textContent = data.subject;
+
+            var list = document.getElementById("messages");
+            list.innerHTML = "";
+            for (var i = 0; i < data.messages.length; i++) {
+                var bubble = document.createElement("div");
+                bubble.className = "bubble";
+                bubble.textContent = data.messages[i];
+                list.appendChild(bubble);
+            }
+            if (data.messages.length == 0) {
+                var empty = document.createElement("div");
+                empty.className = "empty";
+                empty.textContent = "No messages";
+                list.appendChild(empty);
+            }
+
+            phone.className = "open";
+        });
+    </script>
+</body>
+</html>

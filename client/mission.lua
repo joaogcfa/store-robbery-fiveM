@@ -24,6 +24,7 @@ local function SendText(message)
 end
 
 local function SendMissionTexts()
+    ClearPhoneMessages()
     RequestStreamedTextureDict(Config.mission.picture, false)
     local attempts = 0
     while not HasStreamedTextureDictLoaded(Config.mission.picture) do
@@ -39,6 +40,7 @@ local function SendMissionTexts()
     for i = 1, #Config.mission.messages do
         PlaySoundFrontend(-1, "Text_Arrive_Tone", "Phone_SoundSet_Default", true)
         SendText(Config.mission.messages[i])
+        AddPhoneMessage(Config.mission.messages[i])
         print("mission text sent", i)
         Wait(7000)
     end
