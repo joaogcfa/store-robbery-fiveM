@@ -25,7 +25,7 @@ local DEFAULTS = {
 
     wantedLevel = 5,
 
-    ditchDistance = 50.0, ditchWarnDistance = 30.0,
+    ditchDistance = 50.0, ditchWarnDistance = 30.0, storeZoneRadius = 75.0,
 }
 
 Config.breakdown = Config.breakdown or {}
@@ -504,8 +504,18 @@ local function ditch(reason)
     debugPrint('Ditched the getaway car: ' .. reason)
     -- The server takes the robbery cash back and sends the new balance (the HUD shows -$500)
     TriggerServerEvent('store-robbery:server:loseRobberyCash')
-    notify('~r~You ditched the getaway car!~s~ The cash is gone.')
+     notify('~r~You ditched the getaway car!~s~ You lost all your money.')
     resetBreakdown('ditched (' .. reason .. ')')
+end
+
+ local function isNearAnyStore(pos)
+    for i = 1, #Config.stores do
+        local store = Config.stores[i]
+        if #(pos - vector3(store.x, store.y, store.z)) <= BD.storeZoneRadius then
+            return true
+        end
+    end
+    return false
 end
 
 -- Returns true if the player broke the rule (and has been punished)
@@ -518,10 +528,21 @@ local function checkDitching()
         ditch('got into another vehicle')
         return true
     end
+    
+   
 
     -- On foot: how far from the getaway car?
+    
     if veh == 0 then
-        local dist = #(GetEntityCoords(ped) - GetEntityCoords(getaway))
+        local pos = GetEntityCoords(ped)
+
+        -- Inside a store zone, walking away from the car is part of the job: don't count it
+        if isNearAnyStore(pos) then
+            ditchWarned = false
+            return false
+        end
+
+        local dist = #(pos - GetEntityCoords(getaway))
 
         if dist > BD.ditchDistance then
             ditch(('walked %.0f m away'):format(dist))

@@ -157,14 +157,20 @@ end)
 RegisterNetEvent("store-robbery:server:loseRobberyCash")
 AddEventHandler("store-robbery:server:loseRobberyCash", function()
     local src = source
-    -- Take back up to one robbery's payout (less if they've already spent some)
-    local amount = math.min(Config.robberyPayout, getBalance(src))
-    if amount > 0 then
-        takeMoney(src, amount)
+    local lost = getBalance(src)
+    if lost > 0 then
+        takeMoney(src, lost)
     end
+
+    -- Nothing is "at risk" any more, so escaping later doesn't claim the money is safe
+    if riskMoney[src] then
+        riskMoney[src] = 0
+    end
+
     TriggerClientEvent("store-robbery:client:balance", src, getBalance(src))
-    print("ditched getaway car, lost cash", src, amount, getBalance(src))
+    print("ditched getaway car, lost everything", src, lost)
 end)
+    
 
 local lastWeaponPurchase = {}
 

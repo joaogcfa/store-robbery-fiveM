@@ -115,7 +115,8 @@ Config.breakdown = {
 
     
     ditchDistance = 50.0,                  
-    ditchWarnDistance = 30.0,              
+    ditchWarnDistance = 30.0,    
+    storeZoneRadius = 75.0,   
 }
 
 -- Weapon shop (Joao)
