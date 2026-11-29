@@ -8,10 +8,19 @@ local objective = nil
 local waitingEscape = false
 local robbedStoreId = nil
 local respawnStoreId = nil
+local getawayCar = nil
+local waitingCar = false
 
 local function SetObjective(text)
     objective = text
     print("new objective", text)
+end
+
+local function SendText(message)
+    BeginTextCommandThefeedPost("STRING")
+    AddTextComponentSubstringPlayerName(message)
+    EndTextCommandThefeedPostMessagetextTu(Config.mission.picture, Config.mission.picture, false, 1,
+        Config.mission.senderName, Config.mission.subject, 2.0)
 end
 
 local function SendMissionTexts()
@@ -29,12 +38,9 @@ local function SendMissionTexts()
 
     for i = 1, #Config.mission.messages do
         PlaySoundFrontend(-1, "Text_Arrive_Tone", "Phone_SoundSet_Default", true)
-        BeginTextCommandThefeedPost("STRING")
-        AddTextComponentSubstringPlayerName(Config.mission.messages[i])
-        EndTextCommandThefeedPostMessagetext(Config.mission.picture, Config.mission.picture, false, 1,
-            Config.mission.senderName, Config.mission.subject)
+        SendText(Config.mission.messages[i])
         print("mission text sent", i)
-        Wait(4000)
+        Wait(7000)
     end
 end
 
@@ -129,7 +135,24 @@ RegisterNetEvent("store-robbery:client:weaponPurchase")
 AddEventHandler("store-robbery:client:weaponPurchase", function(ok, name, message)
     if ok and targetStoreId == Config.mission.firstStoreId and not gunBought then
         gunBought = true
-        SetObjective("Go rob the ~y~rival store~s~")
+        waitingCar = true
+        SetObjective("Get your ~b~getaway car~s~")
+    end
+end)
+
+AddEventHandler("store-robbery:client:getawayReady", function(veh)
+    getawayCar = veh
+    print("getaway car ready", veh)
+end)
+
+CreateThread(function()
+    while true do
+        Wait(500)
+        if waitingCar and getawayCar and IsPedInVehicle(PlayerPedId(), getawayCar, false) then
+            waitingCar = false
+            print("player got the getaway car")
+            SetObjective("Put your ~b~ski mask~s~ on (K) and rob the ~y~rival store~s~")
+        end
     end
 end)
 
@@ -141,6 +164,7 @@ AddEventHandler("store-robbery:client:storeRobbed", function(storeId)
     end
 
     waitingEscape = true
+    waitingCar = false
     robbedStoreId = storeId
     targetStoreId = nil
     if storeBlip then
@@ -160,24 +184,20 @@ AddEventHandler("store-robbery:client:escapeFailed", function(failedStoreId, los
     print("escape failed, back to store", failedStoreId, "lost", lostMoney)
     respawnStoreId = failedStoreId
 
-    BeginTextCommandThefeedPost("STRING")
-    AddTextComponentSubstringPlayerName("~r~You died while escaping.~s~ You lost $" .. lostMoney .. ".")
-    EndTextCommandThefeedPostTicker(false, true)
+    SendText("~r~You died while escaping.~s~ You lost $" .. lostMoney .. ".")
 
     if waitingEscape then
         waitingEscape = false
         targetStoreId = robbedStoreId
         AddStoreBlip(FindMissionStore(targetStoreId))
-        SetObjective("Go back to the ~y~rival store~s~")
+        SetObjective("Put your ~b~ski mask~s~ on (K) and go back to the ~y~rival store~s~")
     end
 end)
 
 RegisterNetEvent("store-robbery:client:escaped")
 AddEventHandler("store-robbery:client:escaped", function(money)
     print("escaped, money is safe", money, "waiting escape", waitingEscape)
-    BeginTextCommandThefeedPost("STRING")
-    AddTextComponentSubstringPlayerName("~g~You got away!~s~ The $" .. money .. " is yours.")
-    EndTextCommandThefeedPostTicker(false, true)
+    SendText("~g~You got away!~s~ The $" .. money .. " is yours.")
 
     if not waitingEscape then
         return
@@ -190,9 +210,9 @@ AddEventHandler("store-robbery:client:escaped", function(money)
         targetStoreId = nextStore.id
         AddStoreBlip(nextStore)
         if FindMissionStore(targetStoreId + 1) then
-            SetObjective("Go rob the next ~y~rival store~s~")
+            SetObjective("Go to the next ~y~rival store~s~ (mask on: K) or go back to the ~r~Gun Van~s~ for a new gun")
         else
-            SetObjective("Go rob the last ~y~rival store~s~")
+            SetObjective("Go to the last ~y~rival store~s~ (mask on: K) or go back to the ~r~Gun Van~s~ for a new gun")
         end
     else
         targetStoreId = nil
@@ -203,6 +223,26 @@ AddEventHandler("store-robbery:client:escaped", function(money)
                 objective = nil
             end
         end)
+    end
+end)
+
+CreateThread(function()
+    while true do
+        local sleep = 500
+
+        if targetStoreId and not maskOn then
+            local store = FindMissionStore(targetStoreId)
+            local distance = #(GetEntityCoords(PlayerPedId()) - vector3(store.x, store.y, store.z))
+
+            if distance < 30.0 then
+                sleep = 0
+                BeginTextCommandDisplayHelp("STRING")
+                AddTextComponentSubstringPlayerName("Press ~b~K~s~ to put on your ski mask")
+                EndTextCommandDisplayHelp(0, false, false, -1)
+            end
+        end
+
+        Wait(sleep)
     end
 end)
 
@@ -232,6 +272,7 @@ AddEventHandler("onResourceStop", function(resourceName)
 end)
 
 AddEventHandler("store-robbery:client:missionReset", function()
+    waitingCar = false
     waitingEscape = false
     robbedStoreId = nil
     respawnStoreId = nil

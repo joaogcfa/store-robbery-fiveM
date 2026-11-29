@@ -79,10 +79,12 @@ AddEventHandler("store-robbery:server:robberyStarted", function(storeId)
         return
     end
 
-    addMoney(src, Config.robberyPayout)
+    local payout = store.payout or Config.robberyPayout
+    print("store payout", storeId, payout)
+    addMoney(src, payout)
     lastRobbery[key] = now
     cashMachineRobbed[key] = true
-    addRisk(src, storeId, Config.robberyPayout)
+    addRisk(src, storeId, payout)
     TriggerClientEvent("store-robbery:client:storeRobbed", src, storeId)
     TriggerClientEvent("store-robbery:client:balance", src, getBalance(src))
     print("new balance", src, getBalance(src))

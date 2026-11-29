@@ -7,7 +7,6 @@ A store robbery mod for FiveM, developed for the **Rockstar x AGDS FiveM Mod Jam
 ### Designers
 
 - Emir Irkilata
-- Omar
 
 ### Coders
 

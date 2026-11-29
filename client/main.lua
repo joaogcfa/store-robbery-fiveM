@@ -104,31 +104,6 @@ CreateThread(function()
     spawnAllCasheers()
 end)
 
-RegisterCommand('spawncasheer', function()
-    spawnAllCasheers()
-end, false)
-
-RegisterCommand('balance', function()
-    TriggerServerEvent("store-robbery:server:getBalance")
-end, false)
-
-RegisterCommand('buy', function(source, args)
-    local item = args[1]
-    print("trying to buy", item)
-    TriggerServerEvent("store-robbery:server:buyItem", item)
-end, false)
-
-RegisterCommand("startRobbery", function(_, args)
-    local storeId = tonumber(args[1])
-
-    if not storeId or not casheer[storeId] then
-        print("[Robbery] Usage: startRobbery <store ID>")
-        return
-    end
-
-    DoRobbery(storeId)
-end, false)
-
 RegisterNetEvent("store-robbery:client:balance")
 AddEventHandler("store-robbery:client:balance", function(balance)
     UpdateBalance(balance)
@@ -224,15 +199,6 @@ CreateThread(function()
         end
     end
 end)
-
-RegisterCommand('coords', function()
-    local ped = PlayerPedId()
-    local coords = GetEntityCoords(ped)
-    local heading = GetEntityHeading(ped)
-
-    print(("x = %.4f, y = %.4f, z = %.4f, r = %.4f")
-        :format(coords.x, coords.y, coords.z, heading))
-end, false)
 
 PlayClerkRobbery = function(storeId)
     local clerk = storeId and casheer[storeId]

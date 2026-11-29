@@ -9,7 +9,8 @@ client_scripts {
     'client/getaway.lua',
     'client/weapon_shop.lua',
     'client/safe.lua',
-    'client/mission.lua'
+    'client/mission.lua',
+    'client/mask.lua'
 }
 
 server_script 'server/main.lua'

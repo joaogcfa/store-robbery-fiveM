@@ -3,6 +3,7 @@ Config = {
         {
             id = 1,
             name = "LTD Little Seoul",
+            payout = 1000,
             model = "s_m_m_autoshop_01",
             x = -705.7612,
             y = -913.1068,
@@ -105,14 +106,13 @@ Config.breakdown = {
     skillSpeedUp = 0.25,
     failCooldown = 3.0,                      -- seconds
 
-    wantedLevel = 5,
+    wantedLevel = 4,
 
     ditchDistance = 50.0,                    -- metres
     ditchWarnDistance = 30.0,
     storeZoneRadius = 75.0,
 }
 
--- Weapon shop (Joao)
 Config.weaponShop = {
     position = vector3(110.0450, -1949.8994, 20.6405),
     weapons = {
@@ -147,6 +147,16 @@ Config.mission = {
     },
     firstStoreId = 1,
     wantedLevel = 2
+}
+
+Config.mask = {
+    model = "p_trev_ski_mask_s",
+    x = 0.0,
+    y = 0.05,
+    z = 0.0,
+    rx = 0.0,
+    ry = 90.0,
+    rz = 180.0
 }
 
 Config.getaway = {
